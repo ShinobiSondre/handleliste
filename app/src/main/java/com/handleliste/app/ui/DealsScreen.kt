@@ -169,6 +169,19 @@ fun DealsScreen() {
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)))
             }
+            if (ThemeMode.everyday && query.isBlank()) {
+                val matches = results.count { it.offers.isNotEmpty() }
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(tr("Deals for your list", "Tilbud til handlelisten"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Text(tr("$matches items with offers", "$matches varer med tilbud"), color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 13.sp)
+                        stores.firstOrNull()?.let { (name, count) ->
+                            Text(tr("Most matches: $name ($count)", "Flest treff: $name ($count)"), color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(16.dp),

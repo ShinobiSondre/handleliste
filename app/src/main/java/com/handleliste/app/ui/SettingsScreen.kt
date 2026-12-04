@@ -84,6 +84,16 @@ fun SettingsScreen() {
         }
 
         Section(tr("Look and list", "Utseende og liste")) {
+            Text(tr("App design", "Appdesign"), fontWeight = FontWeight.SemiBold)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                listOf(true to tr("Everyday", "Hverdag"), false to tr("Classic", "Klassisk")).forEachIndexed { i, (enabled, label) ->
+                    SegmentedButton(selected = ThemeMode.everyday == enabled, onClick = { ThemeMode.setEveryday(ctx, enabled) },
+                        shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
+                }
+            }
+            Text(tr("Switch designs any time. Your lists and settings stay intact.", "Bytt design når du vil. Lister og innstillinger beholdes."),
+                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
             val themes = listOf(0 to tr("Phone", "Telefon"), 1 to tr("Light", "Lys"), 2 to tr("Dark", "Mørk"))
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 themes.forEachIndexed { i, (m, label) ->

@@ -104,7 +104,7 @@ fun InStoreSplash() {
         if (tabs.none { it.id == sel }) sel = tabs.firstOrNull()?.id
         // Opens on the big deals page when something from your lists is on sale in this store; the list is one tap away.
         var chose by remember(store) { mutableStateOf<Int?>(null) }
-        val page = chose ?: if (here.isNotEmpty() || Deals.loading) 0 else 1
+        val page = chose ?: if (!ThemeMode.everyday && (here.isNotEmpty() || Deals.loading)) 0 else 1
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             // Compact header: store name and how much is left, all in one band.
             Box(
@@ -133,6 +133,15 @@ fun InStoreSplash() {
                         Box(contentAlignment = Alignment.Center) { Text("Aa", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp) }
                     }
                     IconButton(onClick = { StoreAlert.splash = null }) { Icon(Icons.Filled.Close, tr("Close", "Lukk"), tint = Color.White) }
+                }
+            }
+            if (ThemeMode.everyday && open.size + done.size > 0) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(tr("${done.size} of ${open.size + done.size} in cart", "${done.size} av ${open.size + done.size} i kurven"), fontWeight = FontWeight.SemiBold)
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { done.size.toFloat() / (open.size + done.size) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                    )
                 }
             }
             AnimatedContent(page, transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) }, label = "page",
