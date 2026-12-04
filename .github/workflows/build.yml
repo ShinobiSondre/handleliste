@@ -16,6 +16,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A normal build takes about 4 minutes; never let a stuck run sit for hours.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -27,12 +29,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+          # The cache clean-up starts a second Gradle daemon after the job, which left the runner waiting for minutes.
+          cache-cleanup: never
 
       - name: Test and build release APK
         run: |
           set +e
           gradle :app:testReleaseUnitTest :app:assembleRelease --no-daemon 2>&1 | tee build.log
           status=${PIPESTATUS[0]}
+          gradle --stop >/dev/null 2>&1 || true
           if [ "$status" -ne 0 ]; then
             # Show the errors as annotations so they can be read without the full log.
             grep -E "^e: |What went wrong|Could not (resolve|find)|> .*(error|failed)|FAILED|AssertionError|expected:" -A2 build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
@@ -42,6 +47,7 @@ jobs:
       # Not needed for the build: shows (in the run summary) that the free data sources answer as expected.
       - name: Check the free APIs
         continue-on-error: true
+        timeout-minutes: 3
         run: |
           c=$(curl -sS -m 20 "https://squid-api.tjek.com/v2/catalogs?r_lat=59.744&r_lng=10.204&r_radius=30000&r_locale=nb_NO&api_av=0.3.0&limit=100&types=paged,incito")
           echo "::notice title=Flyers near Drammen::$(echo "$c" | python3 -c 'import json,sys;d=json.load(sys.stdin);print(len(d),"catalogs:",[((x.get("branding") or {}).get("name"),x.get("offer_count")) for x in d][:30])' 2>&1 | head -c 1200)"
