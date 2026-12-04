@@ -136,6 +136,7 @@ fun ListScreen(onOpenDeals: () -> Unit, onDinner: () -> Unit, onSettings: () -> 
     var showIntro by rememberSaveable { mutableStateOf(!Settings.onboarded(ctx)) }
     var editing by remember { mutableStateOf<ShopList?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var showExtras by rememberSaveable { mutableStateOf(false) }
     val enableWatch = rememberEnableWatch()
     val scope = rememberCoroutineScope()
     val open = ListRepo.items.filter { !it.checked }
@@ -220,6 +221,21 @@ fun ListScreen(onOpenDeals: () -> Unit, onDinner: () -> Unit, onSettings: () -> 
                 }
             )
             Spacer(Modifier.height(10.dp))
+            if (ThemeMode.everyday) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton(onClick = onOpenDeals, modifier = Modifier.weight(1f)) {
+                        Text(tr("See deals", "Se tilbud"))
+                    }
+                    FilledTonalButton(onClick = onDinner, modifier = Modifier.weight(1f)) {
+                        Text(tr("Plan dinner", "Planlegg middag"))
+                    }
+                }
+                TextButton(onClick = { showExtras = !showExtras }) {
+                    Text(if (showExtras) tr("Hide shopping tips", "Skjul handletips") else tr("Prices, stores and suggestions", "Priser, butikker og forslag"))
+                    Icon(if (showExtras) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
+                }
+            }
+            if (!ThemeMode.everyday || showExtras) {
             DealsSummary(onOpenDeals)
             CheapestStore()
             StorePicker()
@@ -230,6 +246,7 @@ fun ListScreen(onOpenDeals: () -> Unit, onDinner: () -> Unit, onSettings: () -> 
             if (suggestions.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
                 Suggestions(suggestions)
+            }
             }
             if (showIntro && !WatchState.on) {
                 Spacer(Modifier.height(14.dp))
@@ -258,6 +275,9 @@ fun ListScreen(onOpenDeals: () -> Unit, onDinner: () -> Unit, onSettings: () -> 
             Spacer(Modifier.height(10.dp))
         }
 
+        if (ThemeMode.everyday && open.isNotEmpty()) {
+            item { Text(tr("To buy (${open.size})", "Å kjøpe (${open.size})"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 4.dp)) }
+        }
         if (ListRepo.items.isEmpty()) {
             item { EmptyList() }
         }
@@ -507,7 +527,7 @@ private fun Hero(open: Int, done: Int, listName: String, image: String?, onSetti
     val dark = isSystemInDarkTheme()
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(if (dark) listOf(Color(0xFF1E5A3B), Color(0xFF0F3322)) else listOf(Color(0xFF2E9E66), Color(0xFF145C39))))
+            .background(Brush.linearGradient(if (ThemeMode.everyday) listOf(Color(0xFFB55531), Color(0xFF813519)) else if (dark) listOf(Color(0xFF1E5A3B), Color(0xFF0F3322)) else listOf(Color(0xFF2E9E66), Color(0xFF145C39))))
     ) {
         // A list made from a dish shows the dish's photo behind a dark-green veil.
         if (image != null) {

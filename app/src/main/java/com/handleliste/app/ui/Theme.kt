@@ -52,10 +52,46 @@ private val Dark = darkColorScheme(
     error = Color(0xFFFFB4A8), onError = Color(0xFF690005),
 )
 
+// Independent of light/dark mode; changing design never changes list data.
+private val EverydayLight = Light.copy(
+    primary = Color(0xFFAD4926), onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFE1D2), onPrimaryContainer = Color(0xFF60270F),
+    secondary = Color(0xFF386343), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDDEDD8), onSecondaryContainer = Color(0xFF20482D),
+    tertiary = Color(0xFF805815), tertiaryContainer = Color(0xFFFFE9BA), onTertiaryContainer = Color(0xFF503506),
+    background = Color(0xFFFFF8F2), onBackground = Color(0xFF30231D),
+    surface = Color(0xFFFFFCF8), onSurface = Color(0xFF30231D),
+    surfaceVariant = Color(0xFFF4E6DD), onSurfaceVariant = Color(0xFF635047),
+    surfaceContainer = Color(0xFFF9EEE6), surfaceContainerHigh = Color(0xFFF2E2D7),
+    surfaceContainerLow = Color(0xFFFFF4EC), surfaceContainerHighest = Color(0xFFF0DFD4),
+    outline = Color(0xFF927D70), outlineVariant = Color(0xFFE5D4C8),
+)
+private val EverydayDark = Dark.copy(
+    primary = Color(0xFFFFB59A), onPrimary = Color(0xFF57200B),
+    primaryContainer = Color(0xFF70351F), onPrimaryContainer = Color(0xFFFFDED0),
+    secondary = Color(0xFFA8D5A5), onSecondary = Color(0xFF173B20),
+    secondaryContainer = Color(0xFF294D32), onSecondaryContainer = Color(0xFFD0ECCA),
+    background = Color(0xFF1D1714), onBackground = Color(0xFFF4E5DC),
+    surface = Color(0xFF251E1A), onSurface = Color(0xFFF4E5DC),
+    surfaceVariant = Color(0xFF3E3029), onSurfaceVariant = Color(0xFFDCC4B7),
+    surfaceContainer = Color(0xFF30251F), surfaceContainerHigh = Color(0xFF382B24),
+    surfaceContainerLow = Color(0xFF211A16), surfaceContainerHighest = Color(0xFF45352D),
+    outline = Color(0xFFA58C7D), outlineVariant = Color(0xFF59463B),
+)
+
 /** Light, dark or follow the phone. */
 object ThemeMode {
     var mode by androidx.compose.runtime.mutableIntStateOf(0) // 0 phone, 1 light, 2 dark
-    fun init(ctx: android.content.Context) { mode = ctx.getSharedPreferences("settings", 0).getInt("theme", 0) }
+    var everyday by androidx.compose.runtime.mutableStateOf(true)
+    fun init(ctx: android.content.Context) {
+        val prefs = ctx.getSharedPreferences("settings", 0)
+        mode = prefs.getInt("theme", 0)
+        everyday = prefs.getBoolean("everyday_design", true)
+    }
+    fun setEveryday(ctx: android.content.Context, enabled: Boolean) {
+        everyday = enabled
+        ctx.getSharedPreferences("settings", 0).edit().putBoolean("everyday_design", enabled).apply()
+    }
     fun set(ctx: android.content.Context, m: Int) { mode = m; ctx.getSharedPreferences("settings", 0).edit().putInt("theme", m).apply() }
 }
 
@@ -63,7 +99,7 @@ object ThemeMode {
 fun HandlelisteTheme(content: @Composable () -> Unit) {
     val t = Typography()
     val dark = when (ThemeMode.mode) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
-    val scheme = if (dark) Dark else Light
+    val scheme = if (ThemeMode.everyday) { if (dark) EverydayDark else EverydayLight } else { if (dark) Dark else Light }
     MaterialTheme(
         colorScheme = scheme,
         typography = t.copy(

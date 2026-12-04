@@ -138,6 +138,7 @@ import com.handleliste.app.util.tr
 fun DinnerScreen() {
     val ctx = LocalContext.current
     var extra by rememberSaveable { mutableStateOf("") }
+    var mealMode by rememberSaveable { mutableIntStateOf(0) }
     var useDeals by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(Unit) { DinnerPrefs.init(ctx) }
     val wishes = DinnerPrefs.words(com.handleliste.app.util.Lang.no)
@@ -238,6 +239,14 @@ fun DinnerScreen() {
             }
         }
         Spacer(Modifier.height(14.dp))
+        if (ThemeMode.everyday) {
+            Text(tr("What would you like to plan?", "Hva vil du planlegge?"), fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(tr("Ideas", "Forslag"), tr("Budget", "Budsjett"), tr("Week plan", "Ukesmeny")).forEachIndexed { i, label ->
+                    FilterChip(selected = mealMode == i, onClick = { mealMode = i }, label = { Text(label) })
+                }
+            }
+        }
         Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
             Column(Modifier.fillMaxWidth().padding(14.dp)) {
                 Text(tr("Based on", "Basert på"), fontWeight = FontWeight.SemiBold)
@@ -276,12 +285,12 @@ fun DinnerScreen() {
             }
         }
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { ask() }, modifier = Modifier.fillMaxWidth().height(54.dp)) {
+        if (!ThemeMode.everyday || mealMode == 0) Button(onClick = { ask() }, modifier = Modifier.fillMaxWidth().height(54.dp)) {
             Icon(Icons.Filled.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
             Text(tr("Ask ChatGPT for dinner ideas", "Spør ChatGPT om middag"), fontSize = 16.sp)
         }
         Spacer(Modifier.height(16.dp))
-        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.tertiaryContainer) {
+        if (!ThemeMode.everyday || mealMode != 0) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.tertiaryContainer) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Savings, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
@@ -318,7 +327,7 @@ fun DinnerScreen() {
                 Text(tr("About ${(budget / servings).toInt()} kr per person", "Ca. ${(budget / servings).toInt()} kr per person"),
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onTertiaryContainer)
                 Spacer(Modifier.height(10.dp))
-                Button(onClick = { askBudget() }, modifier = Modifier.fillMaxWidth(), enabled = !preparing) {
+                if (!ThemeMode.everyday || mealMode == 1) Button(onClick = { askBudget() }, modifier = Modifier.fillMaxWidth(), enabled = !preparing) {
                     Icon(Icons.Filled.Restaurant, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                     Text(tr("Make me dinner for ${budget.toInt()} kr", "Lag middag for ${budget.toInt()} kr"))
                 }
@@ -330,7 +339,7 @@ fun DinnerScreen() {
         }
         Spacer(Modifier.height(16.dp))
         // A week of dinners with one shopping list where shared ingredients are added up.
-        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+        if (!ThemeMode.everyday || mealMode == 2) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.primaryContainer) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("📅", fontSize = 20.sp); Spacer(Modifier.width(8.dp))
